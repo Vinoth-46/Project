@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useDeviceTier } from '../../hooks/useDeviceTier';
 import { useAvatarStore } from '../../store/avatarStore';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 export default function RobotAvatar() {
   const { isMobile } = useDeviceTier();
   const { chatOpen, setChatOpen, avatarMood } = useAvatarStore();
+  const [videoFailed, setVideoFailed] = useState(false);
 
   // Responsive sizing: smaller on mobile, larger on desktop
   const imgSize = isMobile ? 150 : 165;
@@ -65,35 +67,38 @@ export default function RobotAvatar() {
             />
 
             {/* Engineer character image */}
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                objectPosition: 'center bottom',
-                display: 'block',
-                position: 'relative',
-                zIndex: 1,
-                filter: avatarMood === 'thinking'
-                  ? 'drop-shadow(0 4px 16px rgba(250,204,21,0.7))'
-                  : 'drop-shadow(0 4px 14px rgba(250,204,21,0.45)) drop-shadow(0 2px 6px rgba(0,0,0,0.5))',
-                transition: 'filter 0.4s ease',
-              }}
-            >
-              <source src="/chatbot-icon/engineermotion.webm" type="video/webm" />
-              <track kind="captions" src="/empty.vtt" srcLang="en" label="No captions" default />
-              {/* Fallback for browsers that don't support webm */}
+            {videoFailed ? (
               <img
                 src="/chatbot-icon/blueprintclose.webp"
                 alt="Civil Engineering AI Assistant"
                 title="Civil Engineering AI Assistant"
-                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                style={{ width: '100%', height: '100%', objectFit: 'contain', position: 'relative', zIndex: 1 }}
               />
-            </video>
+            ) : (
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                onError={() => setVideoFailed(true)}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  objectPosition: 'center bottom',
+                  display: 'block',
+                  position: 'relative',
+                  zIndex: 1,
+                  filter: avatarMood === 'thinking'
+                    ? 'drop-shadow(0 4px 16px rgba(250,204,21,0.7))'
+                    : 'drop-shadow(0 4px 14px rgba(250,204,21,0.45)) drop-shadow(0 2px 6px rgba(0,0,0,0.5))',
+                  transition: 'filter 0.4s ease',
+                }}
+              >
+                <source src="/chatbot-icon/engineermotion.webm" type="video/webm" />
+                <track kind="captions" src="/empty.vtt" srcLang="en" label="No captions" default />
+              </video>
+            )}
 
             {/* Red notification dot — top right of character */}
             <motion.div

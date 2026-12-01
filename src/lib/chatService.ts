@@ -1,11 +1,16 @@
 // Civil Engineering Knowledge Engine & AI Service for Kitchaa's Enterprise
 
-const SYSTEM_PROMPT = `You are the official Civil Engineering AI Assistant for KITCHAA'S ENTERPRISE — a premium civil engineering consultancy based in Namakkal, Tamil Nadu, India.
-OWNER: Er. V. Nirmal, B.E (Civil) — Licensed Civil Engineer & Proprietor
+const SYSTEM_PROMPT = `You are the official Civil Engineering AI Assistant for KITCHAA'S ENTERPRISE — a licensed civil engineering consultancy based in Namakkal, Tamil Nadu, India.
+OWNER: Er. V. Nirmal, B.E (Civil) — Licensed Civil Engineer, Namakkal & Proprietor
 LOCATION: Namakkal, Tamil Nadu, India
 PHONE / WHATSAPP: +91 83440 51846
-EMAIL: kitchaasenterprise@gmail.com
+EMAIL: info@kitchaas-enterprise.com
 GSTIN: 33FKGPP3797C1ZX
+
+2026 TN BUILDING APPROVAL RULES:
+- Self-certification for eligible residential plots and low-rise buildings
+- Third-party certification by licensed civil engineers for faster, compliant clearance
+- Free plot check available to verify eligibility, setbacks, and road width.
 
 FEES & PRICING:
 - 2D Architectural Plan: ₹2 – ₹6 per sq.ft
@@ -104,11 +109,14 @@ export function getLocalAIResponse(query: string): string {
 💡 *Consultancy fees are added separately depending on your desired supervision package.*`;
   }
 
-  // 3. Building Approval & DTCP
-  if (q.includes('dtcp') || q.includes('approval') || q.includes('permit') || q.includes('license') || q.includes('plan approval')) {
-    return `### 📋 Building Approval & DTCP Process in Tamil Nadu:
+  // 3. Building Approval & DTCP (including 2026 TN Rules)
+  if (q.includes('dtcp') || q.includes('approval') || q.includes('permit') || q.includes('license') || q.includes('plan approval') || q.includes('2026') || q.includes('self-cert') || q.includes('self cert') || q.includes('third-party') || q.includes('third party') || q.includes('plot check')) {
+    return `### 📋 New 2026 TN Building Approval Rules & DTCP Process:
 
-As a **Licensed Civil Engineer & Surveyor in Namakkal**, Er. Nirmal handles end-to-end building and layout approvals.
+As a **Licensed Civil Engineer, Namakkal**, Er. Nirmal handles end-to-end approvals under the **New 2026 Tamil Nadu Building Approval Rules**:
+* **Self-Certification:** Fast-track online approval for eligible residential plots & buildings.
+* **Third-Party Certification:** Licensed engineer verification for rapid, compliant clearance without long departmental delays.
+* **Free Plot Check:** We verify your plot size, road width, FMB, and DTCP/local-body eligibility free before filing.
 
 #### Mandatory Documents Needed:
 1. **Registered Sale Deed** / Title Deed
@@ -121,7 +129,7 @@ As a **Licensed Civil Engineer & Surveyor in Namakkal**, Er. Nirmal handles end-
 * **Residential Approval Liaison**: ₹15,000 – ₹20,000 *(Govt. charges extra based on square footage)*
 * **Commercial Approval**: Quoted based on total built-up area and zone classification.
 
-Want us to verify your land documents? Call or WhatsApp **Er. Nirmal** directly at **+91 83440 51846**.`;
+Want a **Free Plot Check**? Call or WhatsApp **Er. Nirmal** directly at **+91 83440 51846**.`;
   }
 
   // 4. Consultation Packages
@@ -153,9 +161,9 @@ Unlike contractors with hidden markups, we work as **independent engineering con
     return `### 📞 Contact Er. V. Nirmal, B.E (Civil)
 
 * **Consultancy**: Kitchaa's Enterprise
-* **Proprietor**: Er. V. Nirmal, Licensed Civil Engineer
+* **Proprietor**: Er. V. Nirmal, Licensed Civil Engineer, Namakkal
 * **Phone / WhatsApp**: [+91 83440 51846](tel:+918344051846)
-* **Email**: kitchaasenterprise@gmail.com
+* **Email**: info@kitchaas-enterprise.com
 * **Location**: Namakkal, Tamil Nadu, India
 * **Service Areas**: Namakkal, Salem, Karur, Trichy & surrounding districts
 * **Hours**: Monday – Sunday, 9:00 AM – 8:00 PM`;
@@ -190,12 +198,12 @@ What would you like to know, or share your built-up area in sq.ft!`;
  */
 export async function sendChatMessage(messages: { role: string; content: string }[]): Promise<string> {
   const latestMessage = messages[messages.length - 1]?.content || '';
-  const geminiApiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
+  const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
 
   // 1. Try Gemini API directly from client if valid key exists
   if (geminiApiKey && (geminiApiKey.startsWith('AQ.') || geminiApiKey.startsWith('AIza')) && geminiApiKey.length > 15) {
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${geminiApiKey}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
       
       const contents = [
         {
@@ -214,19 +222,6 @@ export async function sendChatMessage(messages: { role: string; content: string 
         const data = await res.json();
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
         if (text) return text;
-      } else {
-        // Fallback to flash-lite if needed
-        const liteEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiApiKey}`;
-        const liteRes = await fetch(liteEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents }),
-        });
-        if (liteRes.ok) {
-          const liteData = await liteRes.json();
-          const liteText = liteData.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (liteText) return liteText;
-        }
       }
     } catch (e) {
       console.warn('Gemini client call failed, checking fallback...', e);
@@ -246,7 +241,7 @@ export async function sendChatMessage(messages: { role: string; content: string 
       const reply = data.choices?.[0]?.message?.content;
       if (reply) return reply;
     }
-  } catch (e) {
+  } catch {
     // Expected to fail in pure Vite dev without netlify dev
   }
 

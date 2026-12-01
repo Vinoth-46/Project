@@ -53,7 +53,7 @@ export default function ChatBot() {
       const reply = await sendChatMessage(updatedMessages)
       setMessages((prev: Message[]) => [...prev, { role: 'assistant', content: reply }])
       setAvatarMood('idle')
-    } catch (err: any) {
+    } catch {
       setMessages((prev: Message[]) => [...prev, { 
         role: 'assistant', 
         content: "I'm having trouble connecting right now. Please call us directly at +91 83440 51846 or message us on WhatsApp for immediate assistance." 

@@ -3,11 +3,11 @@ import type { Handler } from '@netlify/functions';
 
 const SYSTEM_PROMPT = `You are the official Civil Engineering AI Assistant for KITCHAA'S ENTERPRISE — a premium civil engineering consultancy based in Namakkal, Tamil Nadu, India. You speak with confidence and expertise.
 
-OWNER: Er. V. Nirmal, B.E (Civil) — Licensed Civil Engineer & Proprietor
+OWNER: Er. V. Nirmal, B.E (Civil) — Licensed Civil Engineer, Namakkal & Proprietor
 TAGLINE: "Sacred Values. Solid Foundations."
 LOCATION: Namakkal, Tamil Nadu, India
 PHONE / WHATSAPP: +91 83440 51846
-EMAIL: kitchaasenterprise@gmail.com
+EMAIL: info@kitchaas-enterprise.com
 GSTIN: 33FKGPP3797C1ZX
 
 ══════════════════════════════════════
@@ -183,7 +183,7 @@ export const handler: Handler = async (event) => {
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://kitchaa-enterprise.netlify.app',
+        'HTTP-Referer': 'https://kitchaas-enterprise.com',
         'X-Title': "Kitchaa's Enterprise Civil Engineering Assistant",
       },
       body: JSON.stringify({
@@ -201,7 +201,7 @@ export const handler: Handler = async (event) => {
       statusCode: 200,
       body: JSON.stringify(data),
     };
-  } catch (error) {
+  } catch {
     return {
       statusCode: 500,
       body: JSON.stringify({ error: 'Failed to connect to AI service.' }),

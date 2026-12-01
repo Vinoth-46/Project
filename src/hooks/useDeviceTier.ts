@@ -8,19 +8,13 @@ export function useDeviceTier() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
-    // Check for mobile
-    // Check for reduced motion
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const hasReducedMotion = motionQuery.matches;
-    
-    // Check for mobile
-    const isNowMobile = window.innerWidth < 768;
-
-    setIsMobile(isNowMobile);
-    setPrefersReducedMotion(hasReducedMotion);
 
     // Performance detection
     const detectTier = () => {
+      setIsMobile(window.innerWidth < 768);
+      setPrefersReducedMotion(motionQuery.matches);
+
       try {
         const canvas = document.createElement('canvas');
         const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
@@ -42,12 +36,12 @@ export function useDeviceTier() {
           /Mali|Adreno|Intel|Graphics/i.test(renderer);
 
         setTier(isLowEnd ? 'low' : 'high');
-      } catch (e) {
+      } catch {
         setTier('fallback');
       }
     };
 
-    detectTier();
+    const rafId = window.requestAnimationFrame(detectTier);
     
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', handleResize);
@@ -55,6 +49,7 @@ export function useDeviceTier() {
     motionQuery.addEventListener('change', motionListener);
 
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       motionQuery.removeEventListener('change', motionListener);
     };

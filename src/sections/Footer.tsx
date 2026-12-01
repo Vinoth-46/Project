@@ -1,88 +1,109 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Phone, Mail, MapPin, Clock, MessageCircle } from 'lucide-react';
 
+const quickLinks = [
+  { name: 'Home', href: '#home' },
+  { name: 'About Us', href: '#about' },
+  { name: '2026 TN Rules', href: '#tn-rules-2026' },
+  { name: 'Services', href: '#services' },
+  { name: 'Pricing', href: '#pricing' },
+  { name: 'Contact', href: '#contact' },
+];
 
+const coreServices = [
+  '2026 TN Self & Third-Party Certification',
+  'DTCP & Local Body Building Approvals',
+  '2D / 3D Plans & Bank Loan Estimates',
+  'Turnkey Construction & Supervision',
+];
 
 export default function Footer() {
   const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
+    const id = href.replace('#', '');
+    const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      const top = element.getBoundingClientRect().top + window.scrollY - 76;
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top, behavior: prefersReduced ? 'auto' : 'smooth' });
     }
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
   return (
-    <footer className="relative bg-brand-footer border-t border-brand-card">
-      <div className="section-container py-8 md:py-10">
-        <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-4 items-start">
-          {/* Logo & Tagline */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex flex-col gap-4"
-          >
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex items-center justify-center shrink-0">
-                  <img
-                    src="/loading-logo.webp"
-                    alt="Kitchaa's Enterprise Logo"
-                    title="Kitchaa's Enterprise Logo"
-                    width={180}
-                    height={100}
-                    loading="lazy"
-                    className="h-14 md:h-16 w-auto object-contain"
-                    style={{
-                      mixBlendMode: 'screen',
-                      filter: 'brightness(1.2) contrast(1.1)'
-                    }}
-                  />
-                </div>
-                <div className="flex flex-col border-l-2 border-brand-accent pl-3">
-                  <span className="text-lg md:text-xl font-outfit font-bold text-brand-text leading-tight">
-                    KITCHAA&apos;S
-                  </span>
-                  <span className="text-[10px] font-jakarta font-bold text-brand-text/70 tracking-[0.2em] uppercase mt-0.5">
-                    Enterprise
-                  </span>
-                </div>
-              </div>
-              <p className="text-brand-text/70 text-xs leading-relaxed max-w-xs font-medium font-inter italic border-l-2 border-brand-card pl-3">
-                "Sacred Values. Solid Foundations."
-              </p>
-            </div>
-          </motion.div>
+    <footer className="relative bg-brand-footer border-t border-white/10 overflow-hidden">
+      {/* Subtle Top Glow */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-px bg-gradient-to-r from-transparent via-brand-accent/50 to-transparent"
+      />
 
-          {/* Quick Links — Separate Vertical Column */}
-          <motion.div
-            className="lg:text-left"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.08 }}
-          >
-            <h3 className="text-brand-text font-bold mb-3 font-outfit text-base tracking-wide uppercase">Quick Links</h3>
-            <nav className="flex flex-col gap-2">
-              {[
-                { name: 'Home', href: '#home' },
-                { name: 'About Us', href: '#about' },
-                { name: 'Services', href: '#services' },
-                { name: 'How We Build', href: '#how-we-build' },
-                { name: 'Transparency', href: '#transparency' },
-                { name: 'Pricing', href: '#pricing' },
-                { name: 'Testimonials', href: '#reviews' },
-                { name: 'Service Area', href: '#service-area' },
-                { name: 'FAQ', href: '#faq' },
-                { name: 'Contact Us', href: '#contact' },
-              ].map((link) => (
+      <div className="section-container py-12 md:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+          {/* Column 1: Brand & Credentials */}
+          <div className="lg:col-span-4 space-y-5">
+            <a
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToTop();
+              }}
+              className="inline-flex items-center gap-3 group"
+              title="Kitchaa's Enterprise - Back to top"
+            >
+              <img
+                src="/loading-logo.webp"
+                alt=""
+                aria-hidden="true"
+                width={52}
+                height={48}
+                loading="lazy"
+                className="h-12 w-auto object-contain shrink-0"
+                style={{
+                  mixBlendMode: 'screen',
+                  filter: 'brightness(1.2) contrast(1.1)',
+                }}
+              />
+              <div className="flex flex-col border-l-2 border-brand-accent pl-3">
+                <span className="text-lg font-outfit font-extrabold text-brand-text tracking-wider uppercase leading-tight group-hover:text-brand-accent transition-colors">
+                  KITCHAA&apos;S{' '}
+                </span>
+                <span className="text-[10px] font-jakarta font-bold text-brand-accent tracking-[0.22em] uppercase mt-0.5">
+                  Enterprise
+                </span>
+              </div>
+              <span className="sr-only"> - Back to top</span>
+            </a>
+
+            <p className="text-sm text-brand-text/75 font-inter leading-relaxed max-w-sm">
+              Licensed Civil Engineer, Namakkal. Structural design, 2026 TN building approvals, DTCP permits, and transparent construction consultancy.
+            </p>
+
+            {/* Clean Credential Pills */}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span className="px-2.5 py-1 rounded-md bg-brand-secondary border border-white/10 text-[11px] font-mono text-brand-accent">
+                GST: 33FKGPP3797C1ZX
+              </span>
+              <span className="px-2.5 py-1 rounded-md bg-brand-secondary border border-white/10 text-[11px] font-mono text-emerald-400">
+                MSME Registered
+              </span>
+              <span className="px-2.5 py-1 rounded-md bg-brand-secondary border border-white/10 text-[11px] font-mono text-brand-text/80">
+                BPCL: 318833
+              </span>
+            </div>
+          </div>
+
+          {/* Column 2: Quick Navigation */}
+          <div className="lg:col-span-2">
+            <h3 className="text-xs font-jakarta font-extrabold text-brand-text uppercase tracking-[0.18em] mb-4">
+              Navigation
+            </h3>
+            <nav aria-label="Footer navigation" className="flex flex-col gap-2.5">
+              {quickLinks.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
@@ -90,111 +111,106 @@ export default function Footer() {
                     e.preventDefault();
                     scrollToSection(link.href);
                   }}
-                  className="flex items-center gap-2 text-brand-text/70 hover:text-brand-accent font-medium text-xs transition-colors group"
+                  className="text-sm text-brand-text/70 hover:text-brand-accent font-inter transition-colors w-fit"
                 >
-                  <span className="w-1 h-1 rounded-full bg-brand-accent/40 group-hover:bg-brand-accent transition-colors shrink-0" />
                   {link.name}
                 </a>
               ))}
             </nav>
-          </motion.div>
+          </div>
 
-          {/* Contact */}
-          <motion.div
-            className="lg:text-left"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <h3 className="text-brand-text font-bold mb-3 font-outfit text-base tracking-wide uppercase">Contact</h3>
-            <div className="flex flex-col gap-2.5 text-brand-text/80 text-xs font-medium font-inter">
-              <p className="flex items-start gap-2">📱 +91 83440 51846</p>
-              <p className="flex items-start gap-2">📧 info@kitchaas-enterprise.com</p>
-              <p className="flex items-start gap-2">📍 Namakkal, Tamil Nadu</p>
-              <p className="flex items-start gap-2 text-brand-accent/90">🕐 Mon-Sun: 9 AM – 8 PM</p>
+          {/* Column 3: Expertise & Coverage */}
+          <div className="lg:col-span-3 space-y-5">
+            <div>
+              <h3 className="text-xs font-jakarta font-extrabold text-brand-text uppercase tracking-[0.18em] mb-4">
+                Expertise
+              </h3>
+              <ul className="space-y-2.5 text-sm text-brand-text/70 font-inter">
+                {coreServices.map((item) => (
+                  <li key={item} className="leading-snug">
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
-          </motion.div>
 
-          {/* Credentials */}
-          <motion.div
-            className="lg:text-left"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-          >
-            <h3 className="text-brand-text font-bold mb-3 font-outfit text-base tracking-wide uppercase">Credentials</h3>
-            <div className="text-brand-text/80 text-xs space-y-2 font-medium font-inter">
-              <p><span className="text-brand-text/60 uppercase tracking-wider block mb-0.5" style={{ fontSize: '10px' }}>GST Registration</span> <span className="font-mono text-brand-accent">33FKGPP3797C1ZX</span></p>
-              <p><span className="text-brand-text/60 uppercase tracking-wider block mb-0.5" style={{ fontSize: '10px' }}>MSME Udyam</span> <span className="font-mono text-[#34d399]">Registered</span></p>
-              <p><span className="text-brand-text/60 uppercase tracking-wider block mb-0.5" style={{ fontSize: '10px' }}>BPCL Vendor Code</span> <span className="font-mono text-[#fbbc04]">318833</span></p>
+            <div className="pt-3 border-t border-white/10">
+              <p className="text-[11px] font-jakarta font-bold uppercase tracking-wider text-brand-accent mb-1">
+                Service Zones
+              </p>
+              <p className="text-xs text-brand-text/75 font-inter leading-relaxed">
+                Namakkal (Hub), Salem, Karur, Erode, Trichy &amp; Consultancy across Tamil Nadu.
+              </p>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Service Areas */}
-          <motion.div
-            className="lg:text-left"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <h3 className="text-brand-text font-bold mb-3 font-outfit text-base tracking-wide uppercase">Service Areas</h3>
-            <div className="text-brand-text/70 text-xs space-y-2.5 font-medium font-inter">
-              <div>
-                <span className="text-brand-accent font-bold uppercase tracking-wider flex items-center gap-1.5 mb-0.5" style={{ fontSize: '10px' }}>
-                  <span className="w-1 h-1 rounded-full bg-brand-accent"></span> Primary
-                </span>
-                <p className="pl-2.5 text-brand-text">Namakkal, Salem, Karur, Erode</p>
+          {/* Column 4: Direct Contact */}
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-jakarta font-extrabold text-brand-text uppercase tracking-[0.18em] mb-4">
+              Direct Contact
+            </h3>
+            <div className="space-y-3 text-sm font-inter">
+              <a
+                href="tel:+918344051846"
+                className="flex items-center gap-3 text-brand-text/80 hover:text-brand-accent transition-colors"
+              >
+                <Phone size={15} className="text-brand-accent shrink-0" aria-hidden="true" />
+                <span>+91 83440 51846</span>
+              </a>
+
+              <a
+                href="mailto:info@kitchaas-enterprise.com"
+                className="flex items-center gap-3 text-brand-text/80 hover:text-brand-accent transition-colors break-all"
+              >
+                <Mail size={15} className="text-brand-accent shrink-0" aria-hidden="true" />
+                <span>info@kitchaas-enterprise.com</span>
+              </a>
+
+              <div className="flex items-center gap-3 text-brand-text/75">
+                <MapPin size={15} className="text-brand-accent shrink-0" aria-hidden="true" />
+                <span>Namakkal, Tamil Nadu, India</span>
               </div>
 
-              <div>
-                <span className="text-brand-text font-bold uppercase tracking-wider flex items-center gap-1.5 mb-0.5" style={{ fontSize: '10px' }}>
-                  <span className="w-1 h-1 rounded-full bg-brand-text/50"></span> Secondary
-                </span>
-                <p className="pl-2.5 text-brand-text/80">All Tamil Nadu (Consultancy)</p>
+              <div className="flex items-center gap-3 text-brand-text/75">
+                <Clock size={15} className="text-brand-accent shrink-0" aria-hidden="true" />
+                <span>Mon – Sun · 9:00 AM – 8:00 PM</span>
+              </div>
+
+              <div className="pt-2">
+                <a
+                  href="https://wa.me/918344051846?text=Hi%20Kitchaa%27s%20Enterprise,%20I%20need%20building%20approval%20help"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-accent/10 border border-brand-accent/35 text-brand-accent hover:bg-brand-accent hover:text-brand-primary text-xs font-jakarta font-bold uppercase tracking-wider transition-colors"
+                >
+                  <MessageCircle size={14} aria-hidden="true" />
+                  WhatsApp Er. Nirmal
+                </a>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        {/* Divider */}
-        <div className="h-px bg-brand-card my-8" />
+        {/* Bottom Legal & Back-to-Top Bar */}
+        <div className="mt-10 pt-6 border-t border-white/10 flex flex-col items-center justify-center gap-4 text-center pb-20 md:pb-6">
+          <p className="text-xs text-brand-text/60 text-center font-inter">
+            &copy; {new Date().getFullYear()} Kitchaa&apos;s Enterprise · Er. V. Nirmal, B.E. (Civil) · &ldquo;Sacred Values. Solid Foundations.&rdquo;
+          </p>
 
-        {/* Bottom Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 md:pr-24 pb-12 md:pb-0">
-          <motion.p
-            className="text-brand-text/70 text-sm text-center md:text-left font-medium font-jakarta uppercase tracking-wider"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
-            &copy; {new Date().getFullYear()} Kitchaa&apos;s Enterprise. All rights reserved.
-          </motion.p>
-
-          {/* Back to Top */}
-          <motion.button
+          <button
+            type="button"
             onClick={scrollToTop}
             aria-label="Back to top of the page"
-            className="flex items-center gap-2 text-brand-text/70 hover:text-brand-accent font-semibold text-sm transition-colors group mt-4 md:mt-0 font-jakarta uppercase tracking-widest"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            whileHover={{ y: -2 }}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-brand-secondary/60 text-brand-text/75 hover:text-brand-accent hover:border-brand-accent/40 text-xs font-jakarta font-bold uppercase tracking-wider transition-colors shrink-0"
           >
             Back to top
-            <span className="w-8 h-8 rounded-full border border-brand-card text-brand-text flex items-center justify-center group-hover:bg-brand-accent group-hover:text-brand-primary group-hover:border-transparent transition-all shadow-sm">
-              <ArrowUp size={14} aria-hidden="true" />
-            </span>
-          </motion.button>
+            <ArrowUp size={13} aria-hidden="true" />
+          </button>
         </div>
       </div>
 
-      {/* Decorative Gradient */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-brand-accent opacity-100" />
+      {/* Bottom Gold Accent Line */}
+      <div className="h-1 w-full bg-brand-accent" />
     </footer>
   );
 }

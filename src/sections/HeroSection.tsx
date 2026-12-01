@@ -11,14 +11,28 @@ export default function HeroSection() {
   const textY = useTransform(scrollY, [0, 300], [0, -100]);
   const textOpacity = useTransform(scrollY, [0, 200], [1, 0]);
 
-  // Only load video on desktop (mobile can't handle 55MB on Slow 4G)
-  const [isDesktop, setIsDesktop] = useState(false);
+  // Defer 54MB desktop background video until first user interaction (scroll/pointer/key)
+  const [showDesktopVideo, setShowDesktopVideo] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
-    setIsDesktop(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
+    if (!mq.matches) return;
+
+    const activate = () => setShowDesktopVideo(true);
+    window.addEventListener('pointerdown', activate, { once: true, passive: true });
+    window.addEventListener('keydown', activate, { once: true, passive: true });
+    window.addEventListener('scroll', activate, { once: true, passive: true });
+
+    const onMediaChange = (e: MediaQueryListEvent) => {
+      if (!e.matches) setShowDesktopVideo(false);
+    };
+    mq.addEventListener('change', onMediaChange);
+
+    return () => {
+      window.removeEventListener('pointerdown', activate);
+      window.removeEventListener('keydown', activate);
+      window.removeEventListener('scroll', activate);
+      mq.removeEventListener('change', onMediaChange);
+    };
   }, []);
 
   return (
@@ -34,8 +48,8 @@ export default function HeroSection() {
           <source media="(min-width: 1025px)" srcSet="/hero-new-tropical.webp" />
           <img 
             src="/hero-mobile.webp" 
-            alt="Best Civil Engineer in Namakkal - Kitchaa's Enterprise Hero Image" 
-            title="Best Civil Engineer in Namakkal - Kitchaa's Enterprise Hero Image" 
+            alt="Licensed Civil Engineer, Namakkal - Kitchaa's Enterprise" 
+            title="Licensed Civil Engineer, Namakkal - Kitchaa's Enterprise" 
             width="800"
             height="450"
             fetchPriority="high"
@@ -45,8 +59,8 @@ export default function HeroSection() {
           />
         </picture>
 
-        {/* Video only on desktop — skip 55MB download on mobile */}
-        {isDesktop && (
+        {/* Video only on desktop after initial paint — skip 54MB download on mobile */}
+        {showDesktopVideo && (
           <video
             autoPlay
             muted
@@ -65,7 +79,7 @@ export default function HeroSection() {
 
       {/* ── GST Badge — Minimal Top Left Corner ── */}
       <div
-        className="absolute top-[80px] md:top-[120px] left-4 md:left-8 z-20 flex flex-col items-center gap-2 animate-fade-slide-in"
+        className="absolute top-[80px] md:top-[120px] left-4 md:left-8 z-20 flex flex-col items-center gap-2"
       >
         <div className="relative group">
           <div className="absolute inset-0 bg-brand-accent/30 blur-xl rounded-full scale-[1.5] opacity-50 group-hover:opacity-100 transition-opacity duration-500" />
@@ -87,7 +101,7 @@ export default function HeroSection() {
 
       {/* ── MSME Badge — Minimal Top Right Corner ── */}
       <div
-        className="absolute top-[80px] md:top-[120px] right-4 md:right-8 z-20 flex flex-col items-center gap-2 animate-fade-slide-in"
+        className="absolute top-[80px] md:top-[120px] right-4 md:right-8 z-20 flex flex-col items-center gap-2"
       >
         <div className="relative group">
           <div className="absolute inset-0 bg-brand-accent/30 blur-xl rounded-full scale-[1.5] opacity-50 group-hover:opacity-100 transition-opacity duration-500" />
@@ -117,12 +131,7 @@ export default function HeroSection() {
         <div className="section-container w-full">
           <div className="max-w-2xl text-center mx-auto">
             {/* Eyebrow Label */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="mt-8 lg:mt-0"
-            >
+            <div className="mt-8 lg:mt-0">
               <div className="inline-flex items-center gap-3 px-3 py-1.5 md:px-5 md:py-2 bg-brand-primary/40 backdrop-blur-md border border-brand-accent/30 rounded-full mb-8 shadow-[0_0_15px_rgba(250,204,21,0.15)] group hover:border-brand-accent/60 transition-colors duration-500">
                 <div className="flex items-center gap-2 border-r border-white/10 pr-3 mr-1">
                   <div className="relative">
@@ -133,10 +142,10 @@ export default function HeroSection() {
                 </div>
                 
                 <span className="text-[10px] md:text-xs font-medium tracking-[0.25em] text-white/90 uppercase font-outfit">
-                  Licensed Civil Engineer <span className="text-white/20 px-1">•</span> Namakkal, TN
+                  Licensed Civil Engineer, Namakkal
                 </span>
               </div>
-            </motion.div>
+            </div>
 
             {/* Main Headline — Authority + Loss Aversion */}
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6 tracking-tight">
@@ -146,17 +155,8 @@ export default function HeroSection() {
             </h1>
 
             {/* Loss Aversion Hook */}
-            <motion.div
+            <div
               className="flex items-start gap-4 mb-8 p-5 rounded-2xl border border-red-500/60 bg-red-950/40 max-w-lg mx-auto shadow-[0_0_25px_rgba(239,68,68,0.3)] backdrop-blur-md relative overflow-hidden group"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ 
-                opacity: 1, 
-                y: 0
-              }}
-              transition={{ 
-                opacity: { duration: 0.6, delay: 0.55 },
-                y: { duration: 0.6, delay: 0.55 }
-              }}
             >
               {/* CSS-only pulse using composited transform instead of framer-motion scale */}
               <div className="mt-1 hero-shield-pulse" style={{ willChange: 'transform' }}>
@@ -169,45 +169,25 @@ export default function HeroSection() {
                   due to poor planning and unauthorized contractors. Get expert guidance before it&apos;s too late.
                 </p>
               </div>
-            </motion.div>
+            </div>
 
             {/* Engineer Info */}
-            <motion.p
-              className="text-lg md:text-xl text-white mb-1 font-bold font-inter"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-            >
+            <p className="text-lg md:text-xl text-white mb-1 font-bold font-inter">
               Er. V. NIRMAL, B.E. (Civil)
-            </motion.p>
+            </p>
 
-            <motion.p
-              className="text-md md:text-lg text-brand-accent mb-2 font-bold tracking-wide font-inter uppercase"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.65 }}
-            >
+            <p className="text-md md:text-lg text-brand-accent mb-2 font-bold tracking-wide font-inter uppercase">
               Proprietor — Kitchaa&apos;s Enterprise
-            </motion.p>
+            </p>
 
             {/* Scarcity Signal */}
-            <motion.p
-              className="text-sm md:text-base text-white/90 mb-8 flex items-center justify-center gap-2 font-bold font-inter"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-            >
+            <p className="text-sm md:text-base text-white/90 mb-8 flex items-center justify-center gap-2 font-bold font-inter">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
               Limited project slots available per month
-            </motion.p>
+            </p>
 
             {/* CTA Buttons */}
-            <motion.div
-              className="flex flex-col sm:flex-row justify-center gap-4 w-full sm:w-auto mt-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.8 }}
-            >
+            <div className="flex flex-col sm:flex-row justify-center gap-4 w-full sm:w-auto mt-4">
               <button
                 onClick={() => {
                   const text = "I want to get the quote for my plan";
@@ -230,14 +210,14 @@ export default function HeroSection() {
               >
                 View Our Packages
               </button>
-            </motion.div>
+            </div>
           </div>
         </div>
       </motion.div>
 
       {/* Scroll Indicator */}
       <motion.div
-        className="absolute bottom-12 left-1/2 -translate-x-1/2 z-60"
+        className="absolute bottom-12 left-1/2 -translate-x-1/2 z-50"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2 }}

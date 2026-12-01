@@ -24,7 +24,7 @@ try {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [react()],
   resolve: {
@@ -32,7 +32,18 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    sourcemap: false,
+  },
+  esbuild:
+    mode === 'production'
+      ? {
+          drop: ['debugger'],
+          pure: ['console.log', 'console.debug'],
+        }
+      : undefined,
   server: {
+    host: true,
     proxy: {
       '/.netlify/functions': {
         target: 'http://localhost:8888',
@@ -40,4 +51,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

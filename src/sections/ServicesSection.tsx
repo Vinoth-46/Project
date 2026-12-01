@@ -153,13 +153,19 @@ const services: Service[] = [
 export default function ServicesSection() {
   const [activeService, setActiveService] = useState<Service | null>(null);
 
-  // Prevent background scrolling when modal is open
+  // Prevent background scrolling and support Escape key when modal is open
   useEffect(() => {
-    if (activeService) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'auto';
-    }
+    if (!activeService) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveService(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow || 'auto';
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeService]);
 
   return (

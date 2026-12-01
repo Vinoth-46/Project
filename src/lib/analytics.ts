@@ -2,15 +2,15 @@
 
 declare global {
   interface Window {
-    dataLayer: any[];
-    gtag: (...args: any[]) => void;
+    dataLayer: unknown[];
+    gtag: (...args: unknown[]) => void;
   }
 }
 
 /**
  * Send a custom event to Google Analytics (GA4)
  */
-export function trackEvent(eventName: string, params: Record<string, any> = {}) {
+export function trackEvent(eventName: string, params: Record<string, unknown> = {}) {
   try {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('event', eventName, {
@@ -69,14 +69,17 @@ export function initAnalyticsListeners() {
           target: 'Er. Nirmal Phone Number',
           page_location: window.location.href,
         });
-      } else if (selectedText.toLowerCase().includes('kitchaasenterprise@gmail.com') || selectedText.toLowerCase().includes('kitchaas')) {
+      } else if (
+        selectedText.toLowerCase().includes('info@kitchaas-enterprise.com') ||
+        selectedText.toLowerCase().includes('kitchaas')
+      ) {
         trackEvent('copy_email', {
           copied_text: selectedText,
           target: 'Email Address',
           page_location: window.location.href,
         });
       }
-    } catch (e) {
+    } catch {
       // Ignore clipboard read errors
     }
   };

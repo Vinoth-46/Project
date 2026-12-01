@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Move, Lock } from 'lucide-react';
 
 // Service Coverage Data with specific colors for the "Outlines"
 const SERVICE_ZONES = [
@@ -22,24 +23,36 @@ const CONNECTIONS = [
 ];
 
 function LeafletMap() {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<import('leaflet').Map | null>(null);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const [isInteractive, setIsInteractive] = useState(false);
+
+  // Only download Leaflet JS, CSS, boundaries, and map tiles when user nears the map section
+  useEffect(() => {
+    if (shouldLoadMap || typeof window === 'undefined' || !wrapperRef.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+
+    observer.observe(wrapperRef.current);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
 
   useEffect(() => {
     let isMounted = true;
-    if (typeof window === 'undefined' || !mapRef.current || mapInstanceRef.current) return;
+    if (!shouldLoadMap || typeof window === 'undefined' || !mapRef.current || mapInstanceRef.current) return;
 
-    // Inject Leaflet CSS
-    if (!document.querySelector('#leaflet-css')) {
-      const link = document.createElement('link');
-      link.id = 'leaflet-css';
-      link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-      document.head.appendChild(link);
-    }
-
-    import('leaflet').then((L) => {
+    Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([L]) => {
       if (!isMounted || !mapRef.current || mapInstanceRef.current) return;
 
       const map = L.map(mapRef.current, {
@@ -48,6 +61,11 @@ function LeafletMap() {
         zoomControl: true,
         attributionControl: false,
         scrollWheelZoom: false,
+        dragging: false,
+        touchZoom: false,
+        doubleClickZoom: false,
+        boxZoom: false,
+        keyboard: false,
       });
       mapInstanceRef.current = map;
 
@@ -59,10 +77,8 @@ function LeafletMap() {
 
       const tiles = L.tileLayer(tileUrl, {
         maxZoom: 19,
-        subdomains: 'abcd',
-        alt: 'Dark themed map tile showing service coverage',
-        title: 'Dark themed map tile showing service coverage',
-      } as any);
+        ...(cartoKey ? { subdomains: 'abcd' } : {}),
+      });
       tiles.addTo(map);
 
       // Force a tactical blue/slate tint via CSS filter on the tile layer's container
@@ -74,22 +90,25 @@ function LeafletMap() {
       // ── Local boundaries.json ─────────────────────────────────────────
       fetch('/boundaries.json')
         .then((r) => r.json())
-        .then((boundaries) => {
+        .then((boundaries: Record<string, Parameters<typeof L.geoJSON>[0]>) => {
           if (!isMounted) return;
 
           // 1. Draw Tamil Nadu State Boundary
           const tnGeometry = boundaries['Tamil Nadu'];
           if (tnGeometry) {
-            L.geoJSON({ type: 'Feature', geometry: tnGeometry, properties: {} } as any, {
-              style: {
-                color:       '#FACC15',
-                weight:      2.5,
-                opacity:     0.6,
-                fillColor:   '#FACC15',
-                fillOpacity: 0.15,
-                dashArray:   '5, 10'
-              },
-            } as import('leaflet').GeoJSONOptions).addTo(map);
+            L.geoJSON(
+              { type: 'Feature', geometry: tnGeometry, properties: {} } as Parameters<typeof L.geoJSON>[0],
+              {
+                style: {
+                  color:       '#FACC15',
+                  weight:      2.5,
+                  opacity:     0.6,
+                  fillColor:   '#FACC15',
+                  fillOpacity: 0.15,
+                  dashArray:   '5, 10'
+                },
+              }
+            ).addTo(map);
           }
 
           // 2. Draw District Boundaries
@@ -97,16 +116,19 @@ function LeafletMap() {
             const boundaryKey = zone.city === 'Trichy' ? 'Tiruchirappalli' : zone.city;
             const geom = boundaries[boundaryKey];
             if (geom) {
-              L.geoJSON({ type: 'Feature', geometry: geom, properties: {} } as any, {
-                style: {
-                  color:       zone.color,
-                  weight:      2.5,
-                  opacity:     0.6,
-                  fillColor:   zone.color,
-                  fillOpacity: 0.35,
-                  dashArray:   '5, 10'
-                },
-              } as import('leaflet').GeoJSONOptions).addTo(map);
+              L.geoJSON(
+                { type: 'Feature', geometry: geom, properties: {} } as Parameters<typeof L.geoJSON>[0],
+                {
+                  style: {
+                    color:       zone.color,
+                    weight:      2.5,
+                    opacity:     0.6,
+                    fillColor:   zone.color,
+                    fillOpacity: 0.35,
+                    dashArray:   '5, 10'
+                  },
+                }
+              ).addTo(map);
             }
           });
         })
@@ -170,7 +192,6 @@ function LeafletMap() {
           });
       });
 
-      map.on('click', () => map.scrollWheelZoom.enable());
       if (isMounted) setMapReady(true);
     }).catch(() => {});
 
@@ -181,16 +202,80 @@ function LeafletMap() {
         mapInstanceRef.current = null;
       }
     };
-  }, []);
+  }, [shouldLoadMap]);
+
+  // Toggle Leaflet pan/touch gestures only when explicitly unlocked by the user;
+  // scrollWheelZoom remains disabled so page scrolling is never hijacked.
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    if (isInteractive) {
+      map.dragging.enable();
+      map.touchZoom.enable();
+      map.doubleClickZoom.enable();
+    } else {
+      map.dragging.disable();
+      map.touchZoom.disable();
+      map.doubleClickZoom.disable();
+      map.scrollWheelZoom.disable();
+    }
+  }, [isInteractive]);
+
+  // Auto-lock map when user clicks/taps outside it
+  useEffect(() => {
+    if (!isInteractive) return;
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setIsInteractive(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown);
+  }, [isInteractive]);
 
   return (
-    <div className="relative w-full h-full">
-      <div 
-        ref={mapRef} 
-        className="w-full h-full" 
-        aria-label="Interactive map showing service coverage in Tamil Nadu" 
+    <div
+      ref={wrapperRef}
+      onMouseLeave={() => setIsInteractive(false)}
+      className="relative w-full h-full"
+    >
+      <div
+        ref={mapRef}
+        className="w-full h-full"
+        style={{ touchAction: isInteractive ? 'none' : 'pan-y' }}
+        aria-label="Interactive map showing service coverage in Tamil Nadu"
         role="application"
       />
+
+      {/* Page-scroll protection shield until user taps/clicks to explore */}
+      {mapReady && !isInteractive && (
+        <button
+          type="button"
+          onClick={() => setIsInteractive(true)}
+          aria-label="Click to pan and explore service coverage map"
+          className="absolute inset-0 z-[500] cursor-pointer bg-transparent flex items-end justify-end p-4 group"
+          style={{ touchAction: 'pan-y' }}
+        >
+          <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-brand-primary/90 border border-brand-accent/40 text-brand-text text-[11px] font-bold font-jakarta uppercase tracking-wider shadow-lg backdrop-blur-md group-hover:bg-brand-accent group-hover:text-brand-primary transition-colors">
+            <Move size={13} aria-hidden="true" />
+            Click to Explore Map
+          </span>
+        </button>
+      )}
+
+      {/* Lock control while exploring */}
+      {mapReady && isInteractive && (
+        <button
+          type="button"
+          onClick={() => setIsInteractive(false)}
+          aria-label="Lock map and resume page scrolling"
+          className="absolute top-3 right-3 z-[600] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-accent text-brand-primary text-[11px] font-bold font-jakarta uppercase tracking-wider shadow-lg hover:bg-[#F59E0B] transition-colors"
+        >
+          <Lock size={12} aria-hidden="true" />
+          Lock Map
+        </button>
+      )}
       
       {/* Tactical Loading Overlay */}
       <AnimatePresence>

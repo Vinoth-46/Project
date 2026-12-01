@@ -1,41 +1,22 @@
-import { useState, useEffect, Suspense, lazy } from 'react';
+import { useEffect } from 'react';
 import Navbar from './components/Navbar';
+import FloatingWhatsApp from './components/FloatingWhatsApp';
+import ChatBot from './components/ChatBot';
 import HeroSection from './sections/HeroSection';
+import AboutSection from './sections/AboutSection';
+import TNApprovalRules2026 from './sections/TNApprovalRules2026';
+import ServicesSection from './sections/ServicesSection';
+import InteractiveBuilding from './sections/InteractiveBuilding';
+import TransparencySection from './sections/TransparencySection';
+import ConsultationPackage from './sections/ConsultationPackage';
+import ReviewsSection from './sections/ReviewsSection';
+import ServiceZoneMap from './sections/ServiceZoneMap';
+import FAQSection from './sections/FAQSection';
+import ContactSection from './sections/ContactSection';
+import Footer from './sections/Footer';
 import { initAnalyticsListeners } from './lib/analytics';
 
-// Lazy loaded below-the-fold components
-const AboutSection = lazy(() => import('./sections/AboutSection'));
-const ServicesSection = lazy(() => import('./sections/ServicesSection'));
-const InteractiveBuilding = lazy(() => import('./sections/InteractiveBuilding'));
-const TransparencySection = lazy(() => import('./sections/TransparencySection'));
-const ConsultationPackage = lazy(() => import('./sections/ConsultationPackage'));
-const ServiceZoneMap = lazy(() => import('./sections/ServiceZoneMap'));
-const ReviewsSection = lazy(() => import('./sections/ReviewsSection'));
-const FAQSection = lazy(() => import('./sections/FAQSection'));
-const ContactSection = lazy(() => import('./sections/ContactSection'));
-const Footer = lazy(() => import('./sections/Footer'));
-const ChatBot = lazy(() => import('./components/ChatBot'));
-
 function App() {
-  const [loadLevel1, setLoadLevel1] = useState(false); // About, Services
-  const [loadLevel2, setLoadLevel2] = useState(false); // InteractiveBuilding, Transparency
-  const [loadLevel3, setLoadLevel3] = useState(false); // Consultation, Reviews
-  const [loadLevel4, setLoadLevel4] = useState(false); // Map, FAQ, Contact, Footer, ChatBot
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setLoadLevel1(true), 600);
-    const t2 = setTimeout(() => setLoadLevel2(true), 2000);
-    const t3 = setTimeout(() => setLoadLevel3(true), 3500);
-    const t4 = setTimeout(() => setLoadLevel4(true), 5000);
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-      clearTimeout(t4);
-    };
-  }, []);
-
   // Track scroll-to-bottom, WhatsApp/Call clicks, and phone number copying
   useEffect(() => {
     const cleanup = initAnalyticsListeners();
@@ -49,52 +30,40 @@ function App() {
 
       {/* Main Content — Conversion Funnel Order */}
       <main className="relative overflow-x-hidden">
-        {/* 1. Hero (Hook + Urgency + Loss Aversion) */}
+        {/* 1. Hero */}
         <HeroSection />
 
         {/* 2. Trust (Credentials + Authority) */}
-        {loadLevel1 && (
-          <Suspense fallback={<div className="h-64 flex items-center justify-center text-brand-text/50">Loading content...</div>}>
-            <AboutSection />
-            <ServicesSection />
-          </Suspense>
-        )}
+        <AboutSection />
 
-        {/* 4. Engineering Expertise (Interactive Proof) */}
-        {loadLevel2 && (
-          <Suspense fallback={<div className="h-64 flex items-center justify-center text-brand-text/50">Loading content...</div>}>
-            <InteractiveBuilding />
-            <TransparencySection />
-          </Suspense>
-        )}
+        {/* 3. New 2026 TN Building Approval Rules */}
+        <TNApprovalRules2026 />
 
-        {/* 7. Packages & Pricing */}
-        {loadLevel3 && (
-          <Suspense fallback={<div className="h-64 flex items-center justify-center text-brand-text/50">Loading content...</div>}>
-            <ConsultationPackage />
-            <ReviewsSection />
-          </Suspense>
-        )}
+        {/* 4. Services */}
+        <ServicesSection />
 
-        {/* 9. Service Area Map */}
-        {loadLevel4 && (
-          <Suspense fallback={<div className="h-64 flex items-center justify-center text-brand-text/50">Loading content...</div>}>
-            <ServiceZoneMap />
-            <FAQSection />
-            <ContactSection />
-          </Suspense>
-        )}
+        {/* 5. Engineering Expertise (Interactive Proof) */}
+        <InteractiveBuilding />
+        <TransparencySection />
+
+        {/* 6. Packages & Pricing */}
+        <ConsultationPackage />
+        <ReviewsSection />
+
+        {/* 7. Service Area Map, FAQ & Contact */}
+        <ServiceZoneMap />
+        <FAQSection />
+        <ContactSection />
       </main>
 
-      {loadLevel4 && (
-        <Suspense fallback={<div />}>
-          {/* Footer */}
-          <Footer />
+      {/* Footer */}
+      <Footer />
 
-          {/* Unified Speed Dial — Chat, WhatsApp & Call */}
-          <ChatBot />
-        </Suspense>
-      )}
+      {/* Persistent WhatsApp Button on Every Screen */}
+      <FloatingWhatsApp />
+
+      {/* AI Civil Engineering Assistant */}
+      <ChatBot />
     </div>
   );
 }

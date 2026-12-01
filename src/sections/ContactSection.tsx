@@ -13,6 +13,7 @@ interface FormData {
 }
 
 const services = [
+  '2026 TN Building Approval & Free Plot Check',
   'Building Approval (Residential & Commercial)',
   'DTCP Approval',
   'Complete Construction & Consulting',
@@ -29,8 +30,10 @@ export default function ContactSection() {
     service: '',
     message: '',
   });
+  const [botField, setBotField] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<FormData>>({});
 
   const formRef = useRef<HTMLFormElement>(null);
@@ -66,22 +69,29 @@ export default function ContactSection() {
     if (!validateForm()) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
 
     try {
-      // Web3Forms submission
-      const submitData = new FormData();
-      submitData.append("access_key", "61a90fca-cb04-4ca4-940b-f7ce9383c2db");
-      Object.entries(formData).forEach(([key, value]) => {
-        submitData.append(key, value);
+      const encoded = new URLSearchParams({
+        'form-name': 'contact',
+        'bot-field': botField,
+        recipient: 'info@kitchaas-enterprise.com',
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
+        email: formData.email.trim(),
+        service: formData.service,
+        message: formData.message.trim(),
       });
 
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: submitData
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: encoded.toString(),
       });
 
-      const data = await response.json();
-      if (!data.success) throw new Error(data.message || 'Form submission failed');
+      if (!response.ok) {
+        throw new Error(`Submission failed with status ${response.status}`);
+      }
 
       setIsSubmitting(false);
       setIsSubmitted(true);
@@ -93,11 +103,12 @@ export default function ContactSection() {
         message: '',
       });
 
-      // Reset success message after 5 seconds
-      setTimeout(() => setIsSubmitted(false), 5000);
+      // Reset success message after 6 seconds
+      setTimeout(() => setIsSubmitted(false), 6000);
     } catch {
-      // Submission error: handled via state
-      alert('Sorry, there was an error sending your message. Please try calling us directly.');
+      setSubmitError(
+        'Could not submit online right now. Please send directly via email to info@kitchaas-enterprise.com or WhatsApp +91 83440 51846.'
+      );
       setIsSubmitting(false);
     }
   };
@@ -223,10 +234,20 @@ export default function ContactSection() {
               </motion.div>
             ) : (
               <form 
-                ref={formRef} 
+                ref={formRef}
+                name="contact"
+                method="POST"
+                data-netlify="true"
+                netlify-honeypot="bot-field"
                 onSubmit={handleSubmit} 
                 className="space-y-5"
               >
+                <input type="hidden" name="form-name" value="contact" />
+                <p className="hidden">
+                  <label>
+                    Don&apos;t fill this out: <input name="bot-field" value={botField} onChange={(e) => setBotField(e.target.value)} />
+                  </label>
+                </p>
                 <div className="grid md:grid-cols-2 gap-5">
                   {/* Name */}
                   <div>
@@ -335,6 +356,22 @@ export default function ContactSection() {
                     placeholder="Tell us about your project..."
                   />
                 </div>
+
+                {submitError && (
+                  <div className="p-3 rounded-lg border border-red-500/40 bg-red-950/40 text-xs text-red-200 font-inter space-y-2">
+                    <p>{submitError}</p>
+                    <a
+                      href={`mailto:info@kitchaas-enterprise.com?subject=${encodeURIComponent(
+                        `Project Inquiry: ${formData.service || 'Civil Engineering Consultation'}`
+                      )}&body=${encodeURIComponent(
+                        `Name: ${formData.name}\nPhone: ${formData.phone}\nEmail: ${formData.email}\nService: ${formData.service}\n\n${formData.message}`
+                      )}`}
+                      className="inline-block text-brand-accent font-bold underline"
+                    >
+                      Open Email to info@kitchaas-enterprise.com
+                    </a>
+                  </div>
+                )}
 
                 {/* Submit Button */}
                 <button
